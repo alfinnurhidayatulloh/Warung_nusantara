@@ -1,0 +1,708 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <title>Warung Nusantara</title>
+
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: #fff7ed;
+      color: #2b2118;
+    }
+
+    header {
+      background: linear-gradient(135deg, #7f1d1d, #b45309);
+      color: white;
+      padding: 35px 20px;
+      text-align: center;
+    }
+
+    header h1 {
+      margin: 0;
+      font-size: 42px;
+    }
+
+    header p {
+      margin-top: 10px;
+      font-size: 16px;
+    }
+
+    main {
+      width: 94%;
+      max-width: 1200px;
+      margin: 25px auto;
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: 1fr 1.7fr;
+      gap: 20px;
+    }
+
+    .card {
+      background: white;
+      padding: 22px;
+      border-radius: 20px;
+      box-shadow: 0 8px 25px rgba(127, 29, 29, 0.12);
+      border: 1px solid #fed7aa;
+      margin-bottom: 20px;
+    }
+
+    h2 {
+      margin-top: 0;
+      color: #7f1d1d;
+    }
+
+    label {
+      display: block;
+      margin-top: 14px;
+      margin-bottom: 6px;
+      font-weight: bold;
+    }
+
+    input,
+    select {
+      width: 100%;
+      padding: 13px;
+      border: 1px solid #f3c898;
+      border-radius: 12px;
+      background: #fffaf5;
+      font-size: 15px;
+    }
+
+    button {
+      background: #7f1d1d;
+      color: white;
+      border: none;
+      padding: 12px 16px;
+      border-radius: 12px;
+      font-weight: bold;
+      cursor: pointer;
+      margin-top: 10px;
+    }
+
+    button:hover {
+      background: #991b1b;
+    }
+
+    .menu-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 17px;
+    }
+
+    .menu-card {
+      background: #fffaf5;
+      border: 1px solid #fed7aa;
+      border-radius: 18px;
+      overflow: hidden;
+      box-shadow: 0 6px 18px rgba(127, 29, 29, 0.08);
+    }
+
+    .menu-card img {
+      width: 100%;
+      height: 160px;
+      object-fit: cover;
+      display: block;
+    }
+
+    .menu-content {
+      padding: 16px;
+    }
+
+    .menu-content h3 {
+      margin: 0 0 8px;
+      color: #3f2f22;
+      font-size: 20px;
+    }
+
+    .desc {
+      color: #6b5b4b;
+      font-size: 14px;
+      min-height: 42px;
+      line-height: 1.5;
+    }
+
+    .price {
+      color: #7f1d1d;
+      font-size: 20px;
+      font-weight: bold;
+      margin: 10px 0;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 6px 10px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: bold;
+      background: #dcfce7;
+      color: #166534;
+    }
+
+    .cart-item,
+    .order-card {
+      background: #fffaf5;
+      border: 1px solid #fed7aa;
+      border-radius: 16px;
+      padding: 14px;
+      margin-top: 12px;
+    }
+
+    .empty {
+      background: #fff7ed;
+      border: 1px dashed #f59e0b;
+      color: #92400e;
+      padding: 14px;
+      border-radius: 14px;
+    }
+
+    .total {
+      font-size: 22px;
+      color: #7f1d1d;
+      font-weight: bold;
+    }
+
+    .status {
+      color: #166534;
+      font-weight: bold;
+    }
+
+    .btn-dark {
+      background: #3f2f22;
+    }
+
+    .order-items {
+      line-height: 1.7;
+    }
+
+    @media (max-width: 850px) {
+      .layout {
+        grid-template-columns: 1fr;
+      }
+
+      header h1 {
+        font-size: 32px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <header>
+    <h1>Warung Nusantara</h1>
+    <p>Pemesanan makanan online berbasis Firebase Firestore</p>
+  </header>
+
+  <main>
+    <section class="layout">
+      <div>
+        <div class="card">
+          <h2>1. Pilih Restoran</h2>
+
+          <label>Cabang Restoran</label>
+          <select id="restaurantSelect">
+            <option value="">Memuat restoran...</option>
+          </select>
+
+          <div id="restaurantInfo" class="empty" style="margin-top: 14px;">
+            Pilih restoran terlebih dahulu.
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>2. Data Pemesan</h2>
+
+          <label>Nama Customer</label>
+          <input type="text" id="customerName" placeholder="Masukkan nama customer">
+
+          <label>No HP</label>
+          <input type="text" id="customerPhone" placeholder="Contoh: 081234567890">
+
+          <label>Nomor Meja</label>
+          <input type="number" id="tableNumber" placeholder="Contoh: 5" min="1">
+
+          <h3>Keranjang</h3>
+          <div id="cartList">
+            <div class="empty">Keranjang masih kosong.</div>
+          </div>
+
+          <p class="total">Total: Rp <span id="totalPrice">0</span></p>
+
+          <button id="orderBtn">Buat Pesanan</button>
+          <p id="orderStatus" class="status"></p>
+        </div>
+      </div>
+
+      <div>
+        <div class="card">
+          <h2>3. Menu Makanan dan Minuman</h2>
+          <div id="menuList" class="menu-grid">
+            <div class="empty">Pilih restoran terlebih dahulu.</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>4. Pesanan Masuk Dapur</h2>
+      <div id="ordersList">
+        <div class="empty">Belum ada pesanan.</div>
+      </div>
+    </section>
+  </main>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-app.js";
+
+    import {
+      getFirestore,
+      collection,
+      doc,
+      addDoc,
+      setDoc,
+      getDocs,
+      onSnapshot,
+      serverTimestamp,
+      updateDoc
+    } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyCVMUMJj0SQ79HZvWQwbpnrhefMk-N0c-w",
+      authDomain: "warung-nusantara-b8a8f.firebaseapp.com",
+      projectId: "warung-nusantara-b8a8f",
+      storageBucket: "warung-nusantara-b8a8f.firebasestorage.app",
+      messagingSenderId: "484143763580",
+      appId: "1:484143763580:web:bb4301d69ad2adc05079f9"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+
+    const restaurantSelect = document.getElementById("restaurantSelect");
+    const restaurantInfo = document.getElementById("restaurantInfo");
+    const menuList = document.getElementById("menuList");
+    const customerNameInput = document.getElementById("customerName");
+    const customerPhoneInput = document.getElementById("customerPhone");
+    const tableNumberInput = document.getElementById("tableNumber");
+    const cartList = document.getElementById("cartList");
+    const totalPriceEl = document.getElementById("totalPrice");
+    const orderBtn = document.getElementById("orderBtn");
+    const orderStatus = document.getElementById("orderStatus");
+    const ordersList = document.getElementById("ordersList");
+
+    let restaurants = [];
+    let selectedRestaurantId = "";
+    let cart = [];
+
+    function rupiah(value) {
+      return Number(value || 0).toLocaleString("id-ID");
+    }
+
+    function getRestaurantName(resto) {
+      return resto.nama || resto.name || "Tanpa Nama Restoran";
+    }
+
+    function getOpenHours(resto) {
+      return resto.openhours || resto.openHours || "-";
+    }
+
+    function getMenuName(menu) {
+      return menu.nama || menu.name || "Tanpa Nama Menu";
+    }
+
+    function getMenuImage(menu) {
+      const name = getMenuName(menu).toLowerCase();
+
+      if (menu.imageUrl && menu.imageUrl.startsWith("http")) {
+        return menu.imageUrl;
+      }
+
+      if (name.includes("soto")) {
+        return "https://images.unsplash.com/photo-1547592166-23ac45744acd?auto=format&fit=crop&w=800&q=80";
+      }
+
+      if (name.includes("sate")) {
+        return "https://images.unsplash.com/photo-1529563021893-cc83c992d75d?auto=format&fit=crop&w=800&q=80";
+      }
+
+      if (name.includes("rawon")) {
+        return "https://images.unsplash.com/photo-1604908176997-125f25cc6f3d?auto=format&fit=crop&w=800&q=80";
+      }
+
+      if (name.includes("pecel")) {
+        return "https://images.unsplash.com/photo-1546069901-ba9599a7e63c?auto=format&fit=crop&w=800&q=80";
+      }
+
+      if (name.includes("teh")) {
+        return "https://images.unsplash.com/photo-1499638673689-79a0b5115d87?auto=format&fit=crop&w=800&q=80";
+      }
+
+      if (name.includes("jeruk")) {
+        return "https://images.unsplash.com/photo-1621506289937-a8e4df240d0b?auto=format&fit=crop&w=800&q=80";
+      }
+
+      return "https://images.unsplash.com/photo-1504674900247-0877df9cc836?auto=format&fit=crop&w=800&q=80";
+    }
+
+    function getMenuDesc(menu) {
+      const name = getMenuName(menu).toLowerCase();
+
+      if (name.includes("soto")) {
+        return "Soto ayam hangat dengan kuah gurih, suwiran ayam, dan pelengkap khas Nusantara.";
+      }
+
+      if (name.includes("sate")) {
+        return "Sate ayam empuk dengan bumbu kacang gurih dan rasa manis pedas yang pas.";
+      }
+
+      if (name.includes("rawon")) {
+        return "Rawon khas Jawa Timur dengan kuah kluwek hitam, daging empuk, dan rasa gurih.";
+      }
+
+      if (name.includes("pecel")) {
+        return "Nasi pecel dengan sayuran segar dan bumbu kacang khas Jawa Timur.";
+      }
+
+      if (name.includes("teh")) {
+        return "Es teh manis segar, cocok sebagai pelengkap makanan utama.";
+      }
+
+      if (name.includes("jeruk")) {
+        return "Es jeruk segar dengan rasa manis asam alami.";
+      }
+
+      return "Menu pilihan Warung Nusantara dengan cita rasa khas Indonesia.";
+    }
+
+    function loadRestaurants() {
+      onSnapshot(collection(db, "restaurants"), function(snapshot) {
+        restaurants = [];
+        restaurantSelect.innerHTML = `<option value="">Pilih restoran</option>`;
+
+        snapshot.forEach(function(docSnap) {
+          const resto = docSnap.data();
+
+          restaurants.push({
+            id: docSnap.id,
+            ...resto
+          });
+
+          restaurantSelect.innerHTML += `
+            <option value="${docSnap.id}">
+              ${getRestaurantName(resto)}
+            </option>
+          `;
+        });
+
+        if (snapshot.empty) {
+          restaurantSelect.innerHTML = `<option value="">Restoran belum ada</option>`;
+        }
+      });
+    }
+
+    function showRestaurantInfo(restoId) {
+      const resto = restaurants.find(function(item) {
+        return item.id === restoId;
+      });
+
+      if (!resto) {
+        restaurantInfo.innerHTML = "Pilih restoran terlebih dahulu.";
+        return;
+      }
+
+      restaurantInfo.innerHTML = `
+        <strong>${getRestaurantName(resto)}</strong><br>
+        Alamat: ${resto.address || "-"}<br>
+        Jam Buka: ${getOpenHours(resto)}
+      `;
+    }
+
+    function loadMenus(restoId) {
+      if (!restoId) {
+        menuList.innerHTML = `<div class="empty">Pilih restoran terlebih dahulu.</div>`;
+        return;
+      }
+
+      onSnapshot(collection(db, "restaurants", restoId, "menus"), function(snapshot) {
+        menuList.innerHTML = "";
+
+        if (snapshot.empty) {
+          menuList.innerHTML = `<div class="empty">Menu belum tersedia.</div>`;
+          return;
+        }
+
+        snapshot.forEach(function(docSnap) {
+          const menu = docSnap.data();
+
+          const menuName = getMenuName(menu);
+          const price = Number(menu.price || 0);
+
+          const card = document.createElement("div");
+          card.className = "menu-card";
+
+          card.innerHTML = `
+            <img src="${getMenuImage(menu)}" alt="${menuName}">
+
+            <div class="menu-content">
+              <h3>${menuName}</h3>
+              <span class="badge">Tersedia</span>
+
+              <p class="desc">${getMenuDesc(menu)}</p>
+
+              <p>Kategori: ${menu.category || "-"}</p>
+
+              <p class="price">Rp ${rupiah(price)}</p>
+
+              <button>Tambah ke Keranjang</button>
+            </div>
+          `;
+
+          card.querySelector("button").addEventListener("click", function() {
+            addToCart(docSnap.id, menuName, price);
+          });
+
+          menuList.appendChild(card);
+        });
+      });
+    }
+
+    function addToCart(menuId, menuName, unitPrice) {
+      const existing = cart.find(function(item) {
+        return item.menuId === menuId;
+      });
+
+      if (existing) {
+        existing.qty += 1;
+        existing.subtotal = existing.qty * existing.unitPrice;
+      } else {
+        cart.push({
+          menuId: menuId,
+          menuName: menuName,
+          qty: 1,
+          unitPrice: unitPrice,
+          subtotal: unitPrice
+        });
+      }
+
+      renderCart();
+    }
+
+    function removeFromCart(menuId) {
+      cart = cart.filter(function(item) {
+        return item.menuId !== menuId;
+      });
+
+      renderCart();
+    }
+
+    function renderCart() {
+      cartList.innerHTML = "";
+
+      if (cart.length === 0) {
+        cartList.innerHTML = `<div class="empty">Keranjang masih kosong.</div>`;
+        totalPriceEl.textContent = "0";
+        return;
+      }
+
+      let total = 0;
+
+      cart.forEach(function(item) {
+        total += item.subtotal;
+
+        const div = document.createElement("div");
+        div.className = "cart-item";
+
+        div.innerHTML = `
+          <strong>${item.menuName}</strong>
+          <p>Qty: ${item.qty}</p>
+          <p>Harga: Rp ${rupiah(item.unitPrice)}</p>
+          <p>Subtotal: Rp ${rupiah(item.subtotal)}</p>
+          <button class="btn-dark">Hapus</button>
+        `;
+
+        div.querySelector("button").addEventListener("click", function() {
+          removeFromCart(item.menuId);
+        });
+
+        cartList.appendChild(div);
+      });
+
+      totalPriceEl.textContent = rupiah(total);
+    }
+
+    async function createOrder() {
+      const customerName = customerNameInput.value.trim();
+      const customerPhone = customerPhoneInput.value.trim();
+      const tableNumber = Number(tableNumberInput.value);
+
+      if (!selectedRestaurantId) {
+        orderStatus.textContent = "Pilih restoran terlebih dahulu.";
+        return;
+      }
+
+      if (!customerName) {
+        orderStatus.textContent = "Nama customer wajib diisi.";
+        return;
+      }
+
+      if (!customerPhone) {
+        orderStatus.textContent = "No HP wajib diisi.";
+        return;
+      }
+
+      if (!tableNumber) {
+        orderStatus.textContent = "Nomor meja wajib diisi.";
+        return;
+      }
+
+      if (cart.length === 0) {
+        orderStatus.textContent = "Keranjang masih kosong.";
+        return;
+      }
+
+      const totalPrice = cart.reduce(function(total, item) {
+        return total + item.subtotal;
+      }, 0);
+
+      try {
+        orderStatus.textContent = "Sedang menyimpan pesanan...";
+
+        const customerRef = await addDoc(collection(db, "customers"), {
+          nama: customerName,
+          phone: customerPhone,
+          loyaltyPoints: 0
+        });
+
+        const orderRef = await addDoc(collection(db, "orders"), {
+          customerId: customerRef.id,
+          customerName: customerName,
+          restaurantId: selectedRestaurantId,
+          tableNumber: tableNumber,
+          status: "pending",
+          totalPrice: totalPrice,
+          createdAt: serverTimestamp()
+        });
+
+        for (let i = 0; i < cart.length; i++) {
+          const item = cart[i];
+          const itemId = "item" + String(i + 1).padStart(2, "0");
+
+          await setDoc(doc(db, "orders", orderRef.id, "orderItems", itemId), {
+            menuId: item.menuId,
+            menuName: item.menuName,
+            qty: item.qty,
+            unitPrice: item.unitPrice,
+            subtotal: item.subtotal
+          });
+        }
+
+        cart = [];
+        renderCart();
+
+        customerNameInput.value = "";
+        customerPhoneInput.value = "";
+        tableNumberInput.value = "";
+
+        orderStatus.textContent = "Pesanan berhasil dibuat.";
+      } catch (error) {
+        console.error(error);
+        orderStatus.textContent = "Gagal membuat pesanan. Tekan F12 lalu cek Console.";
+      }
+    }
+
+    async function getOrderItems(orderId) {
+      const snapshot = await getDocs(collection(db, "orders", orderId, "orderItems"));
+
+      if (snapshot.empty) {
+        return `<p>Belum ada item pesanan.</p>`;
+      }
+
+      let html = `<ul class="order-items">`;
+
+      snapshot.forEach(function(docSnap) {
+        const item = docSnap.data();
+
+        html += `
+          <li>
+            ${item.menuName} x ${item.qty}
+            = Rp ${rupiah(item.subtotal)}
+          </li>
+        `;
+      });
+
+      html += `</ul>`;
+      return html;
+    }
+
+    function loadOrders() {
+      onSnapshot(collection(db, "orders"), async function(snapshot) {
+        ordersList.innerHTML = "";
+
+        if (snapshot.empty) {
+          ordersList.innerHTML = `<div class="empty">Belum ada pesanan.</div>`;
+          return;
+        }
+
+        for (const docSnap of snapshot.docs) {
+          const order = docSnap.data();
+          const itemsHtml = await getOrderItems(docSnap.id);
+
+          const div = document.createElement("div");
+          div.className = "order-card";
+
+          div.innerHTML = `
+            <h3>Order ID: ${docSnap.id}</h3>
+            <p><strong>Customer:</strong> ${order.customerName || order.customerId || "-"}</p>
+            <p><strong>Restaurant ID:</strong> ${order.restaurantId || "-"}</p>
+            <p><strong>Nomor Meja:</strong> ${order.tableNumber || "-"}</p>
+            <p><strong>Status:</strong> ${order.status || "pending"}</p>
+            <p><strong>Total:</strong> Rp ${rupiah(order.totalPrice)}</p>
+
+            <h4>Item Pesanan</h4>
+            ${itemsHtml}
+
+            <button data-status="cooking">Cooking</button>
+            <button data-status="ready">Ready</button>
+            <button data-status="done" class="btn-dark">Done</button>
+          `;
+
+          div.querySelectorAll("button[data-status]").forEach(function(button) {
+            button.addEventListener("click", async function() {
+              await updateDoc(doc(db, "orders", docSnap.id), {
+                status: button.dataset.status
+              });
+            });
+          });
+
+          ordersList.appendChild(div);
+        }
+      });
+    }
+
+    restaurantSelect.addEventListener("change", function() {
+      selectedRestaurantId = restaurantSelect.value;
+      showRestaurantInfo(selectedRestaurantId);
+      loadMenus(selectedRestaurantId);
+
+      cart = [];
+      renderCart();
+      orderStatus.textContent = "";
+    });
+
+    orderBtn.addEventListener("click", createOrder);
+
+    loadRestaurants();
+    loadOrders();
+    renderCart();
+  </script>
+</body>
+</html>
